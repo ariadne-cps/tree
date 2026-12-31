@@ -44,7 +44,8 @@
 
 namespace Ariadne {
 
-/** @brief An opaque identifier scoped to its owning derivation tree.
+/** @ingroup TreeModule
+ * @brief An opaque identifier scoped to its owning derivation tree.
  *
  * Equality compares the ownership token, storage slot and slot generation. Default
  * construction creates an invalid identifier. Copying an identifier does not
@@ -112,7 +113,8 @@ inline std::uint64_t next_derivation_tree_owner() {
 
 } // namespace detail
 
-/** @brief A sequential n-ary genealogy with mutable objects and metadata.
+/** @ingroup TreeModule
+ * @brief A sequential n-ary genealogy with mutable objects and metadata.
  * @tparam Object Application-defined object stored in each node.
  * @tparam Metadata Application-defined node metadata, including any completion state.
  *
@@ -395,6 +397,9 @@ class DerivationTree {
      * Pruned IDs cease to resolve even if their slots are reused by add_child().
      * References to retained payloads remain valid; references/views of removed
      * nodes and previous children views of the boundary must not be reused.
+     * This is a destructive postorder traversal using existing parent links;
+     * standard tree traversals are described in \cite KnuthFundamental1997.
+     * The retained boundary and generation-checked slot reuse are local policies.
      * Traversal and destruction are iterative: O(removed nodes) time plus payload
      * destruction, O(1) extra storage, and no allocation after validation. Destructors must not
      * reenter the tree. The operation does not reset application completion metadata.
@@ -491,6 +496,8 @@ class DerivationTree {
      * @throws std::bad_alloc If traversal or result allocation fails.
      * @note Time and auxiliary/result storage are O(visited nodes). Traversal
      * is iterative and does not consume call-stack space proportional to depth.
+     * The explicit stack implements standard depth-first preorder (see
+     * \cite KnuthFundamental1997); pushing children in reverse preserves insertion order.
      */
     std::vector<NodeId> descendants(NodeId id) const {
         const auto &first = _node(id).children;

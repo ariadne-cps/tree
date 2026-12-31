@@ -24,6 +24,9 @@
 
 /** @file src/binary_tree.cpp
  *  @brief Implement binary-tree refinement, set operations and recursive traversal.
+ *  @details Standard preorder and postorder traversals are described in
+ *  \cite KnuthFundamental1997 (Section 2.3). The Boolean prefix-set reduction,
+ *  serialization format and bounded fork/join policy are local design choices.
  */
 
 #include "tree/binary_tree.hpp"
@@ -207,8 +210,8 @@ Void BinaryTreeNode::recombine_parallel_node(
     }
     BinaryTreeNode* left = node->_pLeftNode;
     BinaryTreeNode* right = node->_pRightNode;
-    // Tasks own disjoint subtrees. The caller must hold its paving owner
-    // lock, and the parent is not modified until the child task joins.
+    // Tasks operate on disjoint subtrees. The caller must ensure exclusive
+    // access, and the parent is not modified until the child task joins.
     if (forks_remaining > 0u and not left->is_leaf() and not right->is_leaf()) {
         TaskGroup<ThreadManager> tasks(ThreadManager::instance());
         tasks.fork([right, forks_remaining] {

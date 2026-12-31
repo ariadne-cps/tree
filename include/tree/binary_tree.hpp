@@ -62,12 +62,14 @@ typedef std::vector<Bool> BooleanArray;
 
 //***************************************BinaryTreeNode************************************/
 
+//! \ingroup TreeModule
 //! \brief An owning binary-tree node, including the subtree rooted here.
 //!
 //! Internal nodes have exactly two ordered children (binary path bits 0 and 1).
 //! Enabled leaves represent all extensions of their binary prefix; disabled
 //! leaves represent none. Internal nodes carry an indeterminate logical state.
 //! These semantics are independent of any grid, geometry or paving interface.
+//! Standard tree representations and traversal are described in \cite KnuthFundamental1997 (Section 2.3); the Boolean prefix-set semantics and reduction rules here are specific to Ariadne.
 //!
 //! Operators on path sets include add_enabled, restrict, remove, subset and
 //! intersect. split() and recombine() may alter representation without altering
@@ -232,8 +234,8 @@ class BinaryTreeNode {
     //! Note that here we will create copies of the sub nodes, and NOT just copy pointers to them!
     Void copy_from(const BinaryTreeNode* pOtherNode);
 
-    //! \brief This method recombined the sub tree nodes. Note that, the two leaf nodes with
-    //! the same parent are removed if they have the same value of isEnabled fields.
+    //! \brief Reduce the representation by a postorder traversal, collapsing sibling leaves with equal states.
+    //! \details The traversal is standard (see \cite KnuthFundamental1997); the Boolean reduction rule preserves the represented prefix set.
     Void recombine();
 
     //! \brief Recombine independent subtrees with bounded fork/join tasks.
@@ -243,8 +245,8 @@ class BinaryTreeNode {
     //! \warning No other thread may mutate or borrow this tree during the call.
     Void recombine_parallel();
 
-    //! \brief Stores the binary tree in a form of two arrays, their structure is the same as needed for
-    //! the BinaryTreeNode( const BooleanArray& , const BooleanArray&  ) constructor
+    //! \brief Append the shape and leaf values in preorder to two separate arrays.
+    //! \details The traversal is standard (see \cite KnuthFundamental1997); the two-stream encoding is the local representation contract.
     Void tree_to_binary_words(BinaryWord& tree, BinaryWord& leaves) const;
 
     //! \brief Stores the binary tree node as a string*/

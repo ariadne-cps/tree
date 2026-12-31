@@ -1,0 +1,3 @@
+/** \defgroup TreeModule Tree
+ * Owning binary path-set trees and generic object genealogies.
+ */
