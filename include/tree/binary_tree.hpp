@@ -118,26 +118,24 @@ class BinaryTreeNode {
     //!@{
     //! \name Constructors
 
-    //! \brief Construct a tree node.
+    //! \brief Construct a leaf with the supplied state.
+    //! \pre Use a determinate Boolean state for path-set operations.
     explicit BinaryTreeNode(const ValidatedKleenean _isEnabled = false);
 
-    //! \brief The copy constructor.
-    //! The the node and all it's sub nodes are copied.
+    //! \brief Deep-copy a node and its owned subtrees.
     explicit BinaryTreeNode(const BinaryTreeNode& theTreeNode);
 
-    //! \brief Constructs a binary tree from the boolean arrays. \a theTree defines
-    //! the tree structure, \a theEnabledCells defines the tree nodes.
-    //! IVAN S. ZAPREEV:
-    //! WARNING: We assume that every node has either no children or both of them!
-    //! NOTE: The dinary data of the tree is organized in the following way:
-    //!          1      The \a theTree contains Depth first search lay out of the tree,
-    //!         / \     where 1 stands for the non-leaf node and 0 for a leaf node, we
-    //!        /   \    always visit the left su-node first, e.g. the tree on the left
-    //!       2     5   is encodes the Array:     [1, 1, 0, 0, 0]
-    //!      / \        where the corresponding    ^  ^  ^  ^  ^
-    //!     /   \       tree nodes are:            1  2  3  4  5
-    //!    3     4      \a theEnabledCells contains true/false values for the leaf nodes
-    //! of the tree. Their order is the same as in \a theTree, e.g. here it is: 3,4,5
+    //! \brief Restore a tree from a preorder shape stream and Boolean leaf flags.
+    //! \param theTree Shape stream: 1 for an internal node, 0 for a leaf.
+    //! \param theEnabledCells Leaf membership in left-before-right traversal order.
+    //! \pre For nonempty inputs the shape describes a complete full binary tree and
+    //! the leaf stream contains exactly one flag per leaf. Malformed input is not
+    //! comprehensively validated. If either array is empty, the result is a disabled leaf.
+    //! \details For example, shape [1, 1, 0, 0, 0] describes an internal root with
+    //! an internal left child and a right leaf; the three flags correspond to the
+    //! left-left, left-right and right leaves, in that order.
+    //! Standard preorder traversal is described in \cite KnuthFundamental1997.
+    //! The two-stream encoding is the representation used by this class.
     explicit BinaryTreeNode(const BooleanArray& theTree, const BooleanArray& theEnabledCells);
 
     //!@}
@@ -186,7 +184,8 @@ class BinaryTreeNode {
     //! \brief Compare node state and subtree structure, not semantic membership.
     Bool operator==(const BinaryTreeNode& otherNode) const;
 
-    //! \brief Marks the node as enabled or disabled.
+    //! \brief Replace the subtree by an enabled or disabled leaf.
+    //! \note Existing descendants are destroyed; borrowed descendant pointers become invalid.
     Void set(Bool all_enabled_or_all_disabled);
 
     /** @brief Compare two potentially null subtree roots for structural equality. */
@@ -201,10 +200,12 @@ class BinaryTreeNode {
     //! Existing child subtrees are deallocated, invalidating their borrowed pointers.
     Void make_leaf(ValidatedKleenean is_enabled);
 
-    //! \brief Marks the leaf node as enabled, otherwise they through \a NotALeafNodeEsception
+    //! \brief Mark a leaf enabled.
+    //! \throws NotALeafNodeException If the node is not a leaf.
     Void set_enabled();
 
-    //! \brief Marks the leaf node as disabled, otherwise they through \a NotALeafNodeEsception
+    //! \brief Mark a leaf disabled.
+    //! \throws NotALeafNodeException If the node is not a leaf.
     Void set_disabled();
 
     //! \brief Marks the node as neither enabled nor disabled, is only applicable to non-leaf nodes.
@@ -216,22 +217,24 @@ class BinaryTreeNode {
     //! subnodes and we do not want to keep track of these changes. If the node is not a leaf then nothing is done.
     Void split();
 
-    //! \brief This method splits the enabled subtrees of the tree rooted to
-    //! this node in such a way that the tree depth becomes \a depth.
-    //! If the initial tree depth is greater than \a depth then nothing is done.
+    //! \brief Refine enabled leaves shallower than the requested depth.
+    //! Disabled leaves are not expanded; deeper existing branches are retained.
     Void mince(const Nat depth);
 
     //!@}
 
     //!@{
-    //! \name
+    //! \name Subtree operations
 
     //! \brief Allows to assign one binary tree node to the other, this is done by copying
-    //! the nodes value and the sub-trees. The sub-trees of this node are deallocated.
+    //! the node value and the subtrees. The subtrees of this node are deallocated.
+    //! \pre Source and destination are disjoint subtrees, or the same node.
     BinaryTreeNode& operator=(const BinaryTreeNode& otherNode);
 
     //! \brief Copy all the data (including the sub-nodes) from the node pointed by \a pOtherNode into the given node.
-    //! Note that here we will create copies of the sub nodes, and NOT just copy pointers to them!
+    //! The child subtrees are copied, not shared.
+    //! \pre A non-null source is disjoint from the destination, or is the same node.
+    //! A null source leaves the destination unchanged.
     Void copy_from(const BinaryTreeNode* pOtherNode);
 
     //! \brief Reduce the representation by a postorder traversal, collapsing sibling leaves with equal states.
@@ -246,7 +249,9 @@ class BinaryTreeNode {
     Void recombine_parallel();
 
     //! \brief Append the shape and leaf values in preorder to two separate arrays.
-    //! \details The traversal is standard (see \cite KnuthFundamental1997); the two-stream encoding is the local representation contract.
+    //! \pre Leaves have determinate Boolean states.
+    //! \details An internal node appends 1 to the shape, a leaf appends 0 and its membership flag to the leaf array.
+    //! Neither array is cleared. The traversal is standard (see \cite KnuthFundamental1997); the two-stream encoding is the local representation contract.
     Void tree_to_binary_words(BinaryWord& tree, BinaryWord& leaves) const;
 
     //! \brief Stores the binary tree node as a string*/
@@ -284,8 +289,10 @@ class BinaryTreeNode {
     //! Therefore, the initial evaluate of this method should be done with \a position == 0;
     static Void add_enabled(BinaryTreeNode* pRootTreeNode, const BinaryWord& path, const Nat position);
 
-    //! \brief Creates a binary tree of the height rootNodePath.size(), puts the subtree oldRootNode
-    //! into the node defined by the path \a rootNodePath, returns the root node of the extended tree.
+    //! \brief Transfer ownership of the supplied subtree to a new root at the specified prefix.
+    //! Sibling branches along the prefix are disabled.
+    //! \pre The prefix is nonempty and the supplied root is non-null and exclusively owned.
+    //! \return The newly allocated owning root; the caller must manage its lifetime.
     static BinaryTreeNode* prepend_tree(const BinaryWord& rootNodePath, BinaryTreeNode* oldRootNode);
 
     //! \brief This method restricts \a pThisNode to \a pOtherNode.

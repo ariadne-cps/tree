@@ -1,6 +1,6 @@
 # Tree development guide
 
-Ariadne Tree is the standalone C++20 tree data-structure layer for Ariadne. The repository is intended to house reusable tree representations independently of the domains that consume them. Its current implementation is `BinaryTreeNode`, a binary-tree node owning its rooted subtree and representing Boolean membership of binary paths. The implementation originated in [Ariadne Paving](https://github.com/ariadne-cps/paving), but neither its types nor its operations require geometric pavings.
+Ariadne Tree is the standalone C++20 tree data-structure layer for Ariadne. The repository is intended to house reusable tree representations independently of the domains that consume them. It provides `BinaryTreeNode`, a binary-tree node owning its rooted subtree and representing Boolean membership of binary paths, and `DerivationTree`, a generic object genealogy. The binary-tree implementation originated in [Ariadne Paving](https://github.com/ariadne-cps/paving), but neither its types nor its operations require geometric pavings.
 
 Although independently maintained and usable, this repository is also part of the [Ariadne repository structure](https://github.com/ariadne-cps/ariadne/blob/main/doc/structure.md).
 
