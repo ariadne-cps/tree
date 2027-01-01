@@ -46,6 +46,18 @@ For a C++-only build, configure with `-DBUILD_PYTHON_BINDINGS=OFF` and build the
 
 See the [installed-library tutorial](tutorial/README) for C++ and Python examples and the [development guide](doc/development.md) for testing, documentation, sanitizers and manual benchmarks.
 
+Generate the hierarchical documentation with:
+
+```bash
+cmake -S . -B build-docs -DBUILD_PYTHON_BINDINGS=OFF -DDOXYFILE_LATEX=OFF
+cmake --build build-docs --target doc-html
+```
+
+Open `build-docs/docs/html/index.html` and select **Manuals** to access
+Foundation's mathematical background alongside the Tree API reference.
+The catalogue follows the configured functional dependency graph. Historical
+chapters are not current API specifications.
+
 ## Scientific methods and attribution
 
 To the best of our knowledge and ability, the methods employed by Tree and their origins in the literature are documented in the relevant Doxygen source and public-header documentation. References to standard tree traversal techniques are distinguished from Ariadne-specific representation, ownership and reduction policies. The bibliography is maintained in `doc/references.bib`.
